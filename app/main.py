@@ -1,7 +1,9 @@
-
 from app.assistant import Assistant
-from app.config import APP_NAME
-ob=Assistant(APP_NAME)
+from app.config import APP_NAME, MODEL_NAME, API_KEY
+
+
+ob = Assistant(API_KEY, MODEL_NAME, APP_NAME)
+
 while True:
     user_input = input("\nYou: ").strip()
 
