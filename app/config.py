@@ -1,5 +1,9 @@
+import os
+from dotenv import load_dotenv
+load_dotenv()
+API_KEY = os.getenv("API_KEY")
 
-APP_NAME = "Chibi"  # Name of the AI assistant
+  # Name of the AI assistant
 
 # config.py
 # │
