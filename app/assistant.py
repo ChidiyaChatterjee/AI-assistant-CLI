@@ -28,6 +28,8 @@ class Assistant:
                 "maxOutputTokens": 1024
             }
         }
+
+        
         try:
             response = self.session.post(URL, json=payload, timeout=20)
         except requests.exceptions.Timeout as e1:
@@ -46,10 +48,17 @@ class Assistant:
             print("Error:", e4)
             return "Sorry, Gemini is currently unavailable."
         
-        data = response.json()
+        try:
+            data = response.json()
+        except ValueError as error:
+            print("Error:", error)
+            return "No response received."
+        
         candidates = data.get("candidates", [])
+
         if candidates:
                 parts = candidates[0].get("content", {}).get("parts", [])
+
                 if parts and "text" in parts[0]:
                     self.history.extend([
                         {"role": "user", "parts": [{"text": message}]},
