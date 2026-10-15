@@ -8,12 +8,12 @@ while True:
     user_input = input("\nYou: ").strip()
 
     if user_input.lower() == "exit":
-        print(f"Asistant: Goodbye!")
+        print(f"{APP_NAME}: Goodbye!")
         break
     elif user_input=="":
         continue
     else:
         
         response = ob.respond(user_input)
-        print(f"Assistant: {response}")
+        print(f"{APP_NAME}: {response}")
 

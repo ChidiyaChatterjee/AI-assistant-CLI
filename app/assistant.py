@@ -13,27 +13,37 @@ class Assistant:
             "Content-Type": "application/json",
         })
 
+        self.history = []
+
+
     def respond(self, message):
         URL = f"https://generativelanguage.googleapis.com/v1beta/models/{self.MODEL_NAME}:generateContent"
         
         payload = {
-            "contents": [
-                {
-                    "parts": [
-                        {"text": message}
-                    ]
-                }
+            "contents": self.history + [
+                {"role": "user", "parts": [{"text": message}]}
             ],
             "generationConfig": {
                 "temperature": 0.7,
                 "maxOutputTokens": 1024
             }
         }
-        response = self.session.post(URL, json=payload, timeout=20)
+        try:
+            response = self.session.post(URL, json=payload, timeout=20)
+        except requests.exceptions.Timeout as e1:
+            print("Error:", e1)
+            return "Sorry, Gemini takes too long to respond."
+        except requests.exceptions.ConnectionError as e2:
+            print("Error:", e2)
+            return "Sorry, Connection reset, network unavailable."
+        except requests.exceptions.RequestException as e3:
+            print("Error:", e3)
+            return "Sorry, Gemini is currently unavailable."
 
-        if response.status_code != 200:
-            print("Status:", response.status_code)
-            print("Response:", response.text)
+        try:
+            response.raise_for_status()
+        except requests.exceptions.HTTPError as e4:
+            print("Error:", e4)
             return "Sorry, Gemini is currently unavailable."
         
         data = response.json()
@@ -41,8 +51,12 @@ class Assistant:
         if candidates:
                 parts = candidates[0].get("content", {}).get("parts", [])
                 if parts and "text" in parts[0]:
+                    self.history.extend([
+                        {"role": "user", "parts": [{"text": message}]},
+                        {"role": "model", "parts": [{"text": parts[0]["text"]}]},
+                    ])
                     return parts[0]["text"]
+
 
         return "No response received."
         # return f"My name is {self.name}. You said: {message}"
-
